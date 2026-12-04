@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  FARMER
+  BUYER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  PROCESSING
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  location     String?
+  role         UserRole @default(BUYER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  produces Produce[]
+  orders   Order[]   @relation("BuyerOrders")
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  description String?
+  produces  Produce[]
+  createdAt DateTime  @default(now())
+}
+
+model Produce {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  quantity    Int
+  unit        String
+  location    String
+  imageUrl    String?
+  isAvailable Boolean  @default(true)
+  farmerId    String
+  categoryId  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  farmer   User     @relation(fields: [farmerId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+  marketPrices MarketPrice[]
+}
+
+model Order {
+  id          String      @id @default(uuid())
+  buyerId     String
+  totalAmount Decimal     @db.Decimal(10, 2)
+  status      OrderStatus @default(PENDING)
+  deliveryLocation String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  buyer User        @relation("BuyerOrders", fields: [buyerId], references: [id])
+  items OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  produceId String
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2)
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  produce Produce @relation(fields: [produceId], references: [id])
+}
+
+model Market {
+  id        String        @id @default(uuid())
+  name      String
+  location  String
+  prices    MarketPrice[]
+}
+
+model MarketPrice {
+  id        String   @id @default(uuid())
+  produceId String
+  marketId  String
+  price     Decimal  @db.Decimal(10, 2)
+  recordedAt DateTime @default(now())
+  source    String?
+
+  produce Produce @relation(fields: [produceId], references: [id])
+  market  Market  @relation(fields: [marketId], references: [id])
+}
