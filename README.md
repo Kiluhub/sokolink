@@ -6,6 +6,11 @@ orders, while buyers can discover produce, place orders and track purchases.
 The platform also provides market price records to support more informed
 buying and selling decisions.
 
+## LINKS
+
+
+https://sokolink-brown.vercel.app/
+https://github.com/Kiluhub/sokolink
 ## Features
 
 ### Farmer
