@@ -4,6 +4,7 @@ import './App.css';
 import FarmerDashboard from './FarmerDashboard';
 import BuyerDashboard from './BuyerDashboard';
 import AdminDashboard from './AdminDashboard';
+import MarketIntelligence from './MarketIntelligence';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -391,7 +392,9 @@ function App() {
         </section>
       )}
 
-      {page === 'prices' && (
+      {page === 'prices' && <MarketIntelligence />}
+
+      {page === 'prices' && false && (
         <section className="section page-section">
           <span className="eyebrow">PRICE INTELLIGENCE</span>
           <h1>Market price information</h1>
